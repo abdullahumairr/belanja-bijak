@@ -1,4 +1,12 @@
-from src.schemas import AuditGreenwashing, AuditKlaimItem, BuktiPendukung, ProdukAlternatif
+import base64
+from pathlib import Path
+from src.schemas import (
+    AuditGreenwashing,
+    AuditKlaimItem,
+    BuktiPendukung,
+    ProdukAlternatif,
+    RincianSkor,
+)   
 
 CUSTOM_CSS = """
 <style>
@@ -34,9 +42,17 @@ footer { visibility: hidden; }
     align-items: center;
     gap: 0.75rem;
 }
+.brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid #E4E4E7;
+    flex-shrink: 0;
+}
 .brand-mark {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border-radius: 10px;
     background-color: #1B4332;
     color: #FFFFFF;
@@ -46,6 +62,7 @@ footer { visibility: hidden; }
     font-weight: 800;
     font-size: 1.05rem;
     letter-spacing: -0.03em;
+    flex-shrink: 0;
 }
 .brand-name {
     font-size: 1.45rem;
@@ -186,6 +203,63 @@ footer { visibility: hidden; }
 .tag-samar { background-color: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
 .tag-menyesatkan { background-color: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
 
+.rubric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+@media (max-width: 768px) {
+    .rubric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+.rubric-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E4E4E7;
+    border-radius: 11px;
+    padding: 0.9rem 1rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.rubric-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #71717A;
+    margin-bottom: 0.45rem;
+    line-height: 1.3;
+}
+.rubric-value {
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1.1;
+    margin-bottom: 0.6rem;
+}
+.rubric-num {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #18181B;
+}
+.rubric-max {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #71717A;
+}
+.rubric-track {
+    width: 100%;
+    height: 5px;
+    background-color: #F4F4F5;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.rubric-fill {
+    height: 100%;
+    border-radius: 999px;
+}   
+
 .evidence-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -247,15 +321,28 @@ footer { visibility: hidden; }
 </style>
 """
 
+def _get_logo_data_uri() -> str:
+    logo_path = Path(__file__).resolve().parent.parent / "images" / "logo_belanjaBijak.png"
+    if not logo_path.exists():
+        return ""
+    encoded = base64.b64encode(logo_path.read_bytes()).decode("utf-8")
+    return f"data:image/png;base64,{encoded}"
 
 def brand_header_html() -> str:
-    return """
+    logo_uri = _get_logo_data_uri()
+    logo_html = (
+        f'<img src="{logo_uri}" alt="Logo BelanjaBijak" class="brand-logo" />'
+        if logo_uri
+        else '<div class="brand-mark">BB</div>'
+    )
+
+    return f"""
     <div class="brand-bar">
         <div class="brand-left">
-            <div class="brand-mark">BB</div>
+            {logo_html}
             <div>
                 <div class="brand-name">BelanjaBijak</div>
-                <div class="brand-tagline">Verifikasi klaim ramah lingkungan, izin edar, dan kemasan produk sebelum membeli</div>
+                <div class="brand-tagline">Verifikasi kejujuran klaim hijau dan kelayakan daur ulang kemasan sebelum membeli</div>
             </div>
         </div>
     </div>
@@ -275,9 +362,9 @@ def ready_placeholder_html() -> str:
 
 
 def verdict_card_html(hasil: AuditGreenwashing) -> str:
-    if hasil.status_keamanan == "AMAN DARI GREENWASHING":
+    if hasil.status_keamanan == "AMAN & MUDAH DIDAUR ULANG":
         pill_cls, bar_color = "pill-safe", "#166534"
-    elif hasil.status_keamanan == "WASPADA KLAIM SAMAR":
+    elif hasil.status_keamanan == "WASPADA KEMASAN / KLAIM SAMAR":
         pill_cls, bar_color = "pill-warn", "#D97706"
     else:
         pill_cls, bar_color = "pill-danger", "#DC2626"
@@ -295,7 +382,7 @@ def verdict_card_html(hasil: AuditGreenwashing) -> str:
         <div class="verdict-summary">{hasil.kesimpulan_utama}</div>
         <div class="score-row">
             <div class="score-header">
-                <span class="score-label">Indeks Kejujuran Klaim</span>
+                <span class="score-label">Indeks Kejujuran & Daur Ulang</span>
                 <span class="score-value">{skor} / 100</span>
             </div>
             <div class="score-track">
@@ -323,7 +410,33 @@ def claim_item_html(item: AuditKlaimItem) -> str:
         <div class="audit-claim-desc">{item.penjelasan_bukti}</div>
     </div>
     """
+def score_breakdown_html(skor: RincianSkor) -> str:
+    items = [
+        ("Kejujuran Klaim", skor.kejujuran_klaim, 35),
+        ("Kemasan & Daur Ulang", skor.kemasan_daur_ulang, 30),
+        ("Bahan Aktif", skor.transparansi_bahan, 20),
+        ("Legalitas", skor.legalitas_sertifikasi, 15),
+    ]
 
+    cards = []
+    for label, val, max_val in items:
+        pct = min(max(round((val / max_val) * 100), 0), 100) if max_val > 0 else 0
+        if pct >= 75:
+            bar_color = "#166534"
+        elif pct >= 45:
+            bar_color = "#D97706"
+        else:
+            bar_color = "#DC2626"
+
+        cards.append(
+            f'<div class="rubric-card">'
+            f'<div class="rubric-label">{label}</div>'
+            f'<div class="rubric-value"><span class="rubric-num">{val}</span><span class="rubric-max">/{max_val}</span></div>'
+            f'<div class="rubric-track"><div class="rubric-fill" style="width: {pct}%; background-color: {bar_color};"></div></div>'
+            f'</div>'
+        )
+
+    return f'<div class="rubric-grid">{"".join(cards)}</div>'
 
 def evidence_grid_html(bukti: BuktiPendukung) -> str:
     return f"""
