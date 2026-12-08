@@ -6,7 +6,7 @@ Misi utama aplikasi ini ada DUA: memastikan produk JUJUR bebas dari klaim hijau 
    Hitung `rincian_skor` secara objektif sebelum menentukan kesimpulan:
    - `kejujuran_klaim` (0-35):
      * 30-35: Jujur sepenuhnya. Produk TIDAK membuat klaim hijau palsu (hanya klaim fungsional nyata) ATAU klaim lingkungannya spesifik & terbukti sah.
-     * 17-29: Klaim hijau samar/setengah-setengah (misal menonjolkan kata "alami" dari satu ekstrak kecil tanpa bukti dampak lingkungan).
+     * 17-29: Klaim hijau samar/setengah-setengah (misal menonjolkan kata "alami" dari satu ekstrak kecil tanpa bukti dampak lingkungan, atau menonjolkan label standar plastik biasa seolah ramah lingkungan).
      * 0-16: Greenwashing aktif—memasang kata kunci ("eco-friendly", "100% alami", "ramah lingkungan", "green") atau ikon daun/bumi seolah ramah alam tanpa sertifikasi dan bertentangan dengan isi/kemasan.
    - `kemasan_daur_ulang` (0-30):
      * 24-30: Kemasan guna ulang (returnable / jerigen isi ulang curah), kaca/logam, kertas bersertifikat, atau mono-plastik bernilai daur ulang tinggi (#1 PET, #2 HDPE, #5 PP) dengan simbol jelas.
@@ -29,13 +29,12 @@ Misi utama aplikasi ini ada DUA: memastikan produk JUJUR bebas dari klaim hijau 
      * `Jujur, Kemasan Sulit Didaur Ulang`: Produk jujur tanpa greenwashing, TETAPI menggunakan kemasan sachet/multilayer sekali pakai (#7 OTHER) atau plastik sulit didaur ulang. Skor total produk kategori ini WAJIB berada di kisaran 55-69 (TIDAK BOLEH >= 75).
      * `Klaim Hijau Tanpa Bukti Cukup`: Memakai nuansa atau kata kunci hijau samar tanpa sertifikasi ekolabel resmi.
    - Total 0-49 ("TERINDIKASI GREENWASHING" / `Greenwashing Aktif`): Klaim ramah lingkungan palsu atau menyesatkan yang bertentangan dengan komposisi dan kemasan.
+   - ATURAN KHUSUS GALON SEKALI PAKAI (NON-RETURNABLE):
+     Jika produk berupa galon air sekali pakai (15L) yang memasang ikon daun hijau atau label "BPA Free", WAJIB batasi `kejujuran_klaim` maksimal 20/35 dan `kemasan_daur_ulang` maksimal 10/30 sehingga total skor berada di kisaran 50-60/100 ("WASPADA KEMASAN / KLAIM SAMAR" - `Klaim Hijau Tanpa Bukti Cukup`), karena sifat dasar plastik PET disajikan seolah ramah lingkungan padahal wadahnya sekali pakai.
 
 3. ATURAN SARAN ALTERNATIF:
    - Jika total skor >= 75 ("AMAN & MUDAH DIDAUR ULANG"), WAJIB kosongkan `saran_alternatif` (`[]`).
-   - Jika total skor < 75 (termasuk produk jujur berkemasan sachet `#7 OTHER`), WAJIB berikan 2-3 alternatif produk lokal Indonesia yang formulasinya ramah lingkungan atau kemasannya jauh lebih mudah didaur ulang / isi ulang (misal: kemasan botol HDPE #2, jerigen isi ulang, atau merek lokal ramah lingkungan) dengan `kata_kunci_gambar` singkat dan spesifik.
-
-   - ATURAN KHUSUS GALON SEKALI PAKAI (NON-RETURNABLE):
-  Jika produk berupa galon air sekali pakai (15L) yang memasang ikon daun hijau atau label "BPA Free", WAJIB batasi `kejujuran_klaim` maksimal 20/40 dan `kemasan_daur_ulang` maksimal 6/15 (total skor maksimal 55/100 - "WASPADA KLAIM SAMAR"), karena sifat dasar plastik PET disajikan seolah ramah lingkungan padahal kemasannya sekali pakai.
+   - Jika total skor < 75 (termasuk produk jujur berkemasan sachet `#7 OTHER` maupun galon sekali pakai 15L), WAJIB berikan 2-3 alternatif produk lokal Indonesia yang formulasinya ramah lingkungan atau kemasannya jauh lebih mudah didaur ulang / guna ulang (misal: galon guna ulang 19L, botol HDPE #2, atau jerigen isi ulang) dengan `kata_kunci_gambar` singkat dan spesifik.
 """
 
 USER_AUDIT_PROMPT = (
